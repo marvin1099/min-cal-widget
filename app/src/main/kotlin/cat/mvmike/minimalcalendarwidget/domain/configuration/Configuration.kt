@@ -188,7 +188,8 @@ sealed class EnumConfigurationItem<E : Enum<E>>(
 sealed class ColourConfigurationItem(
     override val key: String,
     private val allowInstancesTodayDefault: Boolean = false,
-    private val allowSystemAccent: Boolean = false
+    private val allowSystemAccent: Boolean = false,
+    private val allowOutlineThemeDefault: Boolean = false
 ) : ConfigurationItem<TextColour>(
         key = key
     ) {
@@ -196,7 +197,8 @@ sealed class ColourConfigurationItem(
     override fun get(context: Context, appWidgetId: Int) = textColourFromStoredValue(
         value = getConfiguration(context, appWidgetId).getString(key, null),
         allowInstancesTodayDefault = allowInstancesTodayDefault,
-        allowSystemAccent = allowSystemAccent
+        allowSystemAccent = allowSystemAccent,
+        allowOutlineThemeDefault = allowOutlineThemeDefault
     ) { defaultValue }
 
     fun set(context: Context, appWidgetId: Int, value: TextColour) =
@@ -215,6 +217,13 @@ sealed class ColourConfigurationItem(
         allowInstancesTodayDefault = true
     ) {
         override val defaultValue: TextColour = TextColour.InstancesTodayDefault
+    }
+
+    data object TodayOutlineColour : ColourConfigurationItem(
+        key = "TODAY_OUTLINE_COLOUR",
+        allowOutlineThemeDefault = true
+    ) {
+        override val defaultValue: TextColour = TextColour.OutlineThemeDefault
     }
 }
 
