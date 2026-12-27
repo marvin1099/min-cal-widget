@@ -90,6 +90,7 @@ internal class DaysServiceTest : BaseTest() {
             mockFocusOnCurrentWeek(testProperties.focusOnCurrentWeek)
         }
         mockInstancesSymbolSet(testProperties.instancesSymbolSet)
+        mockWidgetSymbolSize(testProperties.symbolSize)
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             mockGetRuntimeSDK(31)
         }
@@ -186,6 +187,7 @@ internal class DaysServiceTest : BaseTest() {
             verifyFocusOnCurrentWeek()
         }
         verifyInstancesSymbolSet()
+        verifyWidgetSymbolSize()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         verifyUseEventColours()
@@ -275,7 +277,8 @@ internal class DaysServiceTest : BaseTest() {
                                     expectedDayProperties.eventSymbolColour
                                 else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                             },
-                            relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize,
+                            relativeSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize *
+                                testProperties.expectedSymbolScale,
                             bold = true
                         )
                     )
@@ -697,7 +700,7 @@ internal class DaysServiceTest : BaseTest() {
             )
         ).let { cases ->
             cases +
-                cases.first().copy(useEventColours = true) +
+                cases.first().copy(useEventColours = true, symbolSize = 100, expectedSymbolScale = 1.5f) +
                 cases.first().copy(
                     showDeclinedEvents = true,
                     expectedDayPropertiesResourcePath =
@@ -760,6 +763,8 @@ internal class DaysServiceTest : BaseTest() {
         val widgetTheme: Theme,
         val transparency: Transparency,
         val textSize: TextSize,
+        val symbolSize: Int = 50,
+        val expectedSymbolScale: Float = 1f,
         val allowPagination: Boolean = false,
         val page: Int = 0,
         val focusOnCurrentWeek: Boolean,

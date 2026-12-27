@@ -219,6 +219,15 @@ sealed class PercentageConfigurationItem<E : Percentage>(
         key = key
     ) {
 
+    data object WidgetSymbolSize : PercentageConfigurationItem<Percentage>(
+        key = "WIDGET_SYMBOL_SIZE",
+        defaultValue = Percentage(50)
+    ) {
+        override fun get(context: Context, appWidgetId: Int) = runCatching {
+            Percentage(getConfiguration(context, appWidgetId).getInt(key, defaultValue.value))
+        }.getOrDefault(defaultValue)
+    }
+
     data object WidgetTransparency : PercentageConfigurationItem<Transparency>(
         key = "WIDGET_TRANSPARENCY",
         defaultValue = Transparency(20)
