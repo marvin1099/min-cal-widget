@@ -296,7 +296,8 @@ class SettingsFragment :
             VISIBLE_CALENDAR_SELECTION_KEY,
             ColourConfigurationItem.InstancesColour.key,
             ColourConfigurationItem.InstancesTodayColour.key,
-            BooleanConfigurationItem.UseEventColours.key
+            BooleanConfigurationItem.UseEventColours.key,
+            PercentageConfigurationItem.WidgetSymbolSize.key
         ).forEach { key ->
             key.asPreference()?.isEnabled = showEventSymbols
         }
@@ -349,7 +350,8 @@ class SettingsFragment :
 
     private fun percentageConfigurationItems() = setOf(
         PercentageConfigurationItem.WidgetTransparency,
-        PercentageConfigurationItem.WidgetTextSize
+        PercentageConfigurationItem.WidgetTextSize,
+        PercentageConfigurationItem.WidgetSymbolSize
     )
 
     private fun String.asPreference() =

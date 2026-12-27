@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="symbol_size" tools:ignore="MissingTranslation">Symbol size</string>
+    <string name="symbol_size_summary" tools:ignore="MissingTranslation">Adjust symbol size relative to text. 50 keeps the default proportions.</string>
+</resources>

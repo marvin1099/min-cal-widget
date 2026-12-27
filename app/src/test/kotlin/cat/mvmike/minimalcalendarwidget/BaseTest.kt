@@ -384,6 +384,12 @@ open class BaseTest {
     protected fun verifyWidgetTextSize(appWidgetId: Int = this.appWidgetId) =
         verifyPercentageConfigurationItem(PercentageConfigurationItem.WidgetTextSize, appWidgetId)
 
+    protected fun mockWidgetSymbolSize(size: Int, appWidgetId: Int = this.appWidgetId) =
+        mockPercentageConfigurationItem(PercentageConfigurationItem.WidgetSymbolSize, Percentage(size), appWidgetId)
+
+    protected fun verifyWidgetSymbolSize(appWidgetId: Int = this.appWidgetId) =
+        verifyPercentageConfigurationItem(PercentageConfigurationItem.WidgetSymbolSize, appWidgetId)
+
     // COLOUR TRANSPARENCY
 
     protected fun mockTransparency(

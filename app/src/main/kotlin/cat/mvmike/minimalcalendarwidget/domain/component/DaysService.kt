@@ -16,6 +16,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfiguratio
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
+import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextSize
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
@@ -67,6 +68,8 @@ object DaysService {
         val numberOfDays = (variant.numWeeks * DAYS_IN_WEEK).toLong()
 
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
+        val symbolSize = PercentageConfigurationItem.WidgetSymbolSize.get(context, appWidgetId)
+        val symbolRelativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue * (0.5f + symbolSize.value / 100f)
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
@@ -177,7 +180,7 @@ object DaysService {
                         instancesSymbolRemoteView to Cell(
                             text = instancesSymbol.toString(),
                             colour = dayInstancesColour,
-                            relativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue,
+                            relativeSize = symbolRelativeSize,
                             bold = true
                         )
                     )
