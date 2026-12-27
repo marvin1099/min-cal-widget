@@ -116,6 +116,15 @@
             android:title="@string/text_size"
             app:showSeekBarValue="true" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
+            android:defaultValue="50"
+            android:icon="@drawable/ic_text_size"
+            android:key="WIDGET_SYMBOL_SIZE"
+            android:max="100"
+            android:summary="@string/symbol_size_summary"
+            android:title="@string/symbol_size"
+            app:showSeekBarValue="true" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

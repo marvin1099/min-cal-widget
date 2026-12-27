@@ -17,6 +17,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfiguratio
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
+import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextSize
@@ -69,13 +70,14 @@ object DaysService {
         val numberOfDays = (variant.numWeeks * DAYS_IN_WEEK).toLong()
 
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
+        val symbolSize = PercentageConfigurationItem.WidgetSymbolSize.get(context, appWidgetId)
+        val symbolRelativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue * (0.5f + symbolSize.value / 100f)
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val todayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val instancesTodayColour = todayColour.getInstancesColour(widgetTheme)
         val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
         val colourSymbolsPerEvent = useEventColours && instancesSymbolSet.supportsPerEventColours &&
             BooleanConfigurationItem.ColourSymbolsPerEvent.get(context, appWidgetId)
-        val symbolRelativeSize = instancesSymbolSet.relativeSize * textSize.relativeValue
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
         val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
