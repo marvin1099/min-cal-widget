@@ -103,11 +103,14 @@ object DaysService {
         }
         val visibleInstanceSet = instanceSet.filterVisibleInstances(visibleCalendarIds, showDeclinedEvents)
         val calendarOverrides = if (useEventColours) {
-            visibleInstanceSet.map { it.calendarId }.toSet().mapNotNull { calendarId ->
-                CalendarColourOverride(calendarId).get(context, appWidgetId)?.let {
-                    calendarId to Colour.Argb(GraphicResolver.getColour(it))
-                }
-            }.toMap()
+            visibleInstanceSet
+                .map { it.calendarId }
+                .toSet()
+                .mapNotNull { calendarId ->
+                    CalendarColourOverride(calendarId).get(context, appWidgetId)?.let {
+                        calendarId to Colour.Argb(GraphicResolver.getColour(it))
+                    }
+                }.toMap()
         } else {
             emptyMap()
         }

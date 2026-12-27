@@ -13,9 +13,9 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.displayColourWithOverride
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.filterVisibleInstances
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
-import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.displayColourWithOverride
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet

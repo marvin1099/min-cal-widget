@@ -157,18 +157,20 @@ class CalendarSelectionSettingsFragment :
 
             updateSwatch()
             setOnPreferenceClickListener {
-                val builder = ColorPickerDialog.Builder(context)
+                val builder = ColorPickerDialog
+                    .Builder(context)
                     .setTitle(title)
-                    .setPositiveButton(android.R.string.ok, ColorEnvelopeListener { envelope, _ ->
-                        override.set(context, appWidgetId, Colour.Hex("#${envelope.hexCode}"))
-                        updateSwatch()
-                    })
-                    .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.dismiss() }
+                    .setPositiveButton(
+                        android.R.string.ok,
+                        ColorEnvelopeListener { envelope, _ ->
+                            override.set(context, appWidgetId, Colour.Hex("#${envelope.hexCode}"))
+                            updateSwatch()
+                        }
+                    ).setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.dismiss() }
                     .setNeutralButton(R.string.use_calendar_colour) { _, _ ->
                         override.set(context, appWidgetId, null)
                         updateSwatch()
-                    }
-                    .attachAlphaSlideBar(false)
+                    }.attachAlphaSlideBar(false)
                 swatchColour?.let { builder.colorPickerView.setInitialColor(it) }
                 builder.show()
                 true

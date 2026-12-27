@@ -213,7 +213,9 @@ sealed class ColourConfigurationItem(
     }
 }
 
-data class CalendarColourOverride(val calendarId: Int) {
+data class CalendarColourOverride(
+    val calendarId: Int
+) {
     val key = "CALENDAR_COLOUR_OVERRIDE_$calendarId"
 
     fun get(context: Context, appWidgetId: Int): Colour.Hex? {
