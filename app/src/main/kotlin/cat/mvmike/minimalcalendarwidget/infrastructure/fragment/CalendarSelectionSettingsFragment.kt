@@ -16,14 +16,24 @@ import androidx.preference.forEach
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
 import cat.mvmike.minimalcalendarwidget.domain.Calendar
+import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarEventColourSelection
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarVisibilitySelection
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.DefaultVisibleCalendars
+import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.UseEventColours
+import cat.mvmike.minimalcalendarwidget.domain.configuration.CalendarColourOverride
+import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem.InstancesTodayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.getConfigurationName
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
 import cat.mvmike.minimalcalendarwidget.domain.getCalendars
 import cat.mvmike.minimalcalendarwidget.infrastructure.activity.PermissionsActivity
 import cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+import cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
 import cat.mvmike.minimalcalendarwidget.infrastructure.preference.createColourSwatchDrawable
 import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.CalendarResolver.isReadCalendarPermitted
+import cat.mvmike.minimalcalendarwidget.infrastructure.resolver.GraphicResolver
+import com.skydoves.colorpickerview.ColorPickerDialog
+import com.skydoves.colorpickerview.listeners.ColorEnvelopeListener
 
 @Keep
 class CalendarSelectionSettingsFragment :
@@ -82,6 +92,8 @@ class CalendarSelectionSettingsFragment :
             .forEach { preferenceScreen.removePreference(it) }
 
         val calendars = getCalendars(context)
+        val useEventColours = UseEventColours.get(context, appWidgetId) ||
+            InstancesTodayColour.get(context, appWidgetId) == TextColour.FollowEventColours
         calendarsByKey = calendars.associateBy { CalendarVisibilitySelection(it.id).key }
 
         calendars
@@ -107,6 +119,19 @@ class CalendarSelectionSettingsFragment :
                         defaultCalendarVisibility = defaultCalendarVisibility
                     )
                     preferenceCategory.addPreference(checkBoxPreference)
+                    if (useEventColours) {
+                        preferenceCategory.addPreference(calendarColourPreference(calendar, checkBoxPreference))
+                        val selection = CalendarEventColourSelection(calendar.id)
+                        preferenceCategory.addPreference(
+                            MultilineCheckBoxPreference(preferenceScreen.context).apply {
+                                isPersistent = false
+                                key = selection.key
+                                title = context.getString(R.string.calendar_use_individual_event_colours, calendar.displayName)
+                                isChecked = selection.get(context, appWidgetId)
+                                isPersistent = true
+                            }
+                        )
+                    }
                 }
             }
     }
@@ -116,7 +141,7 @@ class CalendarSelectionSettingsFragment :
         preferenceScreen.forEach { account ->
             when (account) {
                 is PreferenceCategory -> account.forEach { preference ->
-                    val calendarCheckBoxPreference = (preference as CheckBoxPreference)
+                    val calendarCheckBoxPreference = preference as? CheckBoxPreference ?: return@forEach
                     val calendar = calendarsByKey[calendarCheckBoxPreference.key] ?: return@forEach
                     applyCalendarSelectionState(
                         context = context,
@@ -129,6 +154,42 @@ class CalendarSelectionSettingsFragment :
             }
         }
     }
+
+    private fun calendarColourPreference(calendar: Calendar, visibilityPreference: CheckBoxPreference) =
+        MultilineColourPreference(preferenceScreen.context).apply {
+            val override = CalendarColourOverride(calendar.id)
+            title = context.getString(R.string.calendar_colour_for, calendar.displayName)
+            isPersistent = false
+
+            fun updateSwatch() {
+                val colour = override.get(context, appWidgetId)
+                val displayColour = colour?.let(GraphicResolver::getColour) ?: calendar.colour?.value
+                summary = if (colour == null) context.getString(R.string.use_calendar_colour) else null
+                swatchColour = displayColour
+                visibilityPreference.icon = displayColour?.let { createColourSwatchDrawable(context, it) }
+            }
+
+            updateSwatch()
+            setOnPreferenceClickListener {
+                val builder = ColorPickerDialog
+                    .Builder(context)
+                    .setTitle(title)
+                    .setPositiveButton(
+                        android.R.string.ok,
+                        ColorEnvelopeListener { envelope, _ ->
+                            override.set(context, appWidgetId, Colour.Hex("#${envelope.hexCode}"))
+                            updateSwatch()
+                        }
+                    ).setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.dismiss() }
+                    .setNeutralButton(R.string.use_calendar_colour) { _, _ ->
+                        override.set(context, appWidgetId, null)
+                        updateSwatch()
+                    }.attachAlphaSlideBar(false)
+                swatchColour?.let { builder.colorPickerView.setInitialColor(it) }
+                builder.show()
+                true
+            }
+        }
 
     private fun applyCalendarSelectionState(
         context: Context,

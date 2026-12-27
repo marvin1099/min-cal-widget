@@ -31,7 +31,8 @@ internal val instanceQueryFields = arrayOf(
     Instances.EVENT_TIMEZONE,
     Instances.SELF_ATTENDEE_STATUS,
     Events.ALL_DAY,
-    Instances.DISPLAY_COLOR
+    Instances.DISPLAY_COLOR,
+    Events.EVENT_COLOR
 )
 
 internal val calendarQueryFields = arrayOf(
@@ -90,6 +91,7 @@ object CalendarResolver {
         val isDeclined = getInt(5) == ATTENDEE_STATUS_DECLINED
         val isAllDay = getInt(6) == CALENDAR_CONTRACT_TRUE
         val displayColour = getColourOrNull(7)
+        val eventColour = getColourOrNull(8)
 
         when {
             isAllDay -> AllDayInstance(
@@ -98,7 +100,8 @@ object CalendarResolver {
                 isDeclined = isDeclined,
                 start = LocalDateTime.ofInstant(start, ZoneOffset.UTC).toLocalDate(),
                 end = LocalDateTime.ofInstant(end, ZoneOffset.UTC).toLocalDate(),
-                displayColour = displayColour
+                displayColour = displayColour,
+                eventColour = eventColour
             )
             else -> {
                 val zoneId = toZoneIdOrDefault(getString(4))
@@ -108,7 +111,8 @@ object CalendarResolver {
                     isDeclined = isDeclined,
                     start = ZonedDateTime.ofInstant(start, zoneId),
                     end = ZonedDateTime.ofInstant(end, zoneId),
-                    displayColour = displayColour
+                    displayColour = displayColour,
+                    eventColour = eventColour
                 )
             }
         }

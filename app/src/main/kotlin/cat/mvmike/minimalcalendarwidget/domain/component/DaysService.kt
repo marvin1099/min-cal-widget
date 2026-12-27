@@ -13,7 +13,9 @@ import cat.mvmike.minimalcalendarwidget.domain.Variant
 import cat.mvmike.minimalcalendarwidget.domain.Variant.MONTH
 import cat.mvmike.minimalcalendarwidget.domain.Variant.WEEK
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem
+import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarEventColourSelection
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarVisibilitySelection
+import cat.mvmike.minimalcalendarwidget.domain.configuration.CalendarColourOverride
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
@@ -75,7 +77,9 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val todayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
         val instancesTodayColour = todayColour.getInstancesColour(widgetTheme)
+        val followEventColoursToday = todayColour == TextColour.FollowEventColours
         val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
+        val useCalendarColourPreferences = useEventColours || followEventColoursToday
         val colourSymbolsPerEvent = useEventColours && instancesSymbolSet.supportsPerEventColours &&
             BooleanConfigurationItem.ColourSymbolsPerEvent.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
@@ -93,8 +97,8 @@ object DaysService {
                 to = initialLocalDate.plusDays(numberOfDays)
             )
         }
-        val visibleCalendarIds = when {
-            instanceSet.isEmpty() -> emptySet()
+        val visibleCalendars = when {
+            instanceSet.isEmpty() -> emptyList()
             else -> {
                 val defaultVisibleCalendars = BooleanConfigurationItem.DefaultVisibleCalendars.get(context, appWidgetId)
                 getCalendars(context)
@@ -103,11 +107,39 @@ object DaysService {
                             defaultVisibleCalendars -> it.isVisible
                             else -> CalendarVisibilitySelection(it.id).get(context, appWidgetId)
                         }
-                    }.map { it.id }
-                    .toSet()
+                    }
             }
         }
+        val visibleCalendarIds = visibleCalendars.map { it.id }.toSet()
         val visibleInstanceSet = instanceSet.filterVisibleInstances(visibleCalendarIds, showDeclinedEvents)
+        val activeCalendarIds = visibleInstanceSet.map { it.calendarId }.toSet()
+        val calendarBaseColours = if (useCalendarColourPreferences) {
+            visibleCalendars.filter { it.id in activeCalendarIds }.associate { it.id to it.colour }
+        } else {
+            emptyMap()
+        }
+        val calendarsWithoutIndividualColours = if (useCalendarColourPreferences) {
+            activeCalendarIds.filterNot { CalendarEventColourSelection(it).get(context, appWidgetId) }.toSet()
+        } else {
+            emptySet()
+        }
+        val calendarOverrides = if (useCalendarColourPreferences) {
+            activeCalendarIds
+                .mapNotNull { calendarId ->
+                    CalendarColourOverride(calendarId).get(context, appWidgetId)?.let {
+                        calendarId to Colour.Argb(GraphicResolver.getColour(it))
+                    }
+                }.toMap()
+        } else {
+            emptyMap()
+        }
+        val colourOf: (Instance) -> Colour.Argb? = {
+            it.displayColourWithOverride(
+                calendarOverride = calendarOverrides[it.calendarId],
+                useIndividualEventColours = it.calendarId !in calendarsWithoutIndividualColours,
+                calendarColour = calendarBaseColours[it.calendarId]
+            )
+        }
 
         for (week in 0 until variant.numWeeks) {
             val weekRowRemoteView: RemoteViews = GraphicResolver.createDaysRow(context)
@@ -137,9 +169,10 @@ object DaysService {
                 )
                 val dayInstances = visibleInstanceSet.getInstancesForDay(currentDay, systemZoneId)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
-                val useColoursForDay = if (isToday) todayColour == TextColour.FollowEventColours else useEventColours
+                val useColoursForDay = if (isToday) followEventColoursToday else useEventColours
                 val fallbackColour = if (isToday) instancesTodayColour else instancesColour
-                val dayInstancesColour = dayInstances.sharedDisplayColour().takeIf { useColoursForDay } ?: fallbackColour
+                val sharedColour = if (useColoursForDay) dayInstances.sharedDisplayColour(colourOf) else null
+                val dayInstancesColour = sharedColour ?: fallbackColour
                 val backgroundWithTransparency = dayCell.background
                     ?.let { GraphicResolver.getColourAsString(context, it) }
                     ?.withTransparency(
@@ -151,7 +184,11 @@ object DaysService {
                     )
 
                 val dayOfMonthRemoteView = GraphicResolver.createDayLayout(context)
-                val dotColours = if (colourSymbolsPerEvent && useColoursForDay) dayInstances.perEventSymbolColours(fallbackColour) else null
+                val dotColours = if (colourSymbolsPerEvent && useColoursForDay) {
+                    dayInstances.perEventSymbolColours(fallbackColour, colourOf)
+                } else {
+                    null
+                }
                 val drawnSymbol = dotColours?.let {
                     GraphicResolver.createEventDots(context, instancesSymbolSet, symbolRelativeSize, it)
                 }
@@ -258,12 +295,22 @@ object DaysService {
         systemZoneId: ZoneId
     ) = filter { it.isInDay(day.dayLocalDate, systemZoneId) }
 
-    internal fun List<Instance>.sharedDisplayColour() =
-        firstOrNull()?.displayColour?.takeIf { colour -> all { it.displayColour == colour } }
+    internal fun Instance.displayColourWithOverride(
+        calendarOverride: Colour.Argb?,
+        useIndividualEventColours: Boolean = true,
+        calendarColour: Colour.Argb? = null
+    ): Colour.Argb? = when {
+        !useIndividualEventColours -> calendarOverride ?: calendarColour
+        calendarOverride != null -> eventColour ?: calendarOverride
+        else -> displayColour
+    }
 
-    internal fun List<Instance>.perEventSymbolColours(fallback: Colour): List<Colour>? {
+    internal fun List<Instance>.sharedDisplayColour(colourOf: (Instance) -> Colour.Argb? = Instance::displayColour) =
+        firstOrNull()?.let(colourOf)?.takeIf { colour -> all { colourOf(it) == colour } }
+
+    internal fun List<Instance>.perEventSymbolColours(fallback: Colour, colourOf: (Instance) -> Colour.Argb? = Instance::displayColour): List<Colour>? {
         if (size !in 2..4) return null
-        val colours = sortedBy { it.id }.map { it.displayColour ?: fallback }
+        val colours = sortedBy { it.id }.map { colourOf(it) ?: fallback }
         return colours.takeIf { colours.any { it != colours.first() } }
     }
 

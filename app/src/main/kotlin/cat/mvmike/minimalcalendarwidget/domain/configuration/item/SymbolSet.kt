@@ -32,6 +32,12 @@ enum class SymbolSet(
         relativeSize = 0.8f,
         values = charArrayOf('☱', '☲', '☳', '☴', '☵', '☶', '☷', '※')
     ),
+    BRAILLE(
+        values = charArrayOf('⠁', '⠉', '⠋', '⠛', '⠟', '⠿', '⡿', '⣿', '⧗')
+    ),
+    BRAILLE_COLUMNS(
+        values = charArrayOf('⠁', '⠃', '⠇', '⡇', '⡏', '⡟', '⡿', '⣿', '⧗')
+    ),
     NONE(
         values = charArrayOf(' ')
     );

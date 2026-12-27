@@ -13,6 +13,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.AllDayInstance
 import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.displayColourWithOverride
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.filterVisibleInstances
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.perEventSymbolColours
@@ -34,6 +35,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.Arguments.of
@@ -101,6 +103,10 @@ internal class DaysServiceTest : BaseTest() {
         mockUseEventColours(testProperties.useEventColours)
         if (testProperties.useEventColours && testProperties.instancesSymbolSet.supportsPerEventColours) {
             mockColourSymbolsPerEvent(false)
+        }
+        if (testProperties.useEventColours || testProperties.instancesTodayColour == TextColour.FollowEventColours) {
+            every { sharedPreferences.getString(match { it.startsWith("CALENDAR_COLOUR_OVERRIDE_") }, null) } returns null
+            every { sharedPreferences.getBoolean(match { it.startsWith("CALENDAR_EVENT_COLOUR_SELECTION_") }, true) } returns true
         }
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
@@ -198,6 +204,12 @@ internal class DaysServiceTest : BaseTest() {
         verifyUseEventColours()
         if (testProperties.useEventColours && testProperties.instancesSymbolSet.supportsPerEventColours) {
             verifyColourSymbolsPerEvent()
+        }
+        if (testProperties.useEventColours || testProperties.instancesTodayColour == TextColour.FollowEventColours) {
+            verify {
+                sharedPreferences.getString(match { it.startsWith("CALENDAR_COLOUR_OVERRIDE_") }, null)
+                sharedPreferences.getBoolean(match { it.startsWith("CALENDAR_EVENT_COLOUR_SELECTION_") }, true)
+            }
         }
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
@@ -539,6 +551,20 @@ internal class DaysServiceTest : BaseTest() {
             of(listOf(orange, null, green, orange), listOf(orange, fallback, green, orange)),
             of(listOf(orange, green, green, green, green), null)
         )
+    }
+
+    @Test
+    fun displayColourWithOverride_shouldKeepExplicitEventColours() {
+        val orange = Colour.Argb(0xFFFFA500.toInt())
+        val green = Colour.Argb(0xFF00FF00.toInt())
+        val instance = AllDayInstance(1, 1, false, systemLocalDate, systemLocalDate, orange)
+
+        assertThat(instance.displayColourWithOverride(null)).isEqualTo(orange)
+        assertThat(instance.displayColourWithOverride(green)).isEqualTo(green)
+        assertThat(instance.copy(eventColour = orange).displayColourWithOverride(green)).isEqualTo(orange)
+        assertThat(instance.copy(eventColour = orange).displayColourWithOverride(green, useIndividualEventColours = false)).isEqualTo(green)
+        assertThat(instance.displayColourWithOverride(null, useIndividualEventColours = false, calendarColour = green)).isEqualTo(green)
+        assertThat(instance.displayColourWithOverride(null, useIndividualEventColours = false)).isNull()
     }
 
     private fun getSystemInstances(): Set<Instance> = (

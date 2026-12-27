@@ -310,17 +310,25 @@ open class BaseTest {
     protected fun verifyOutlineToday(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.OutlineToday, appWidgetId)
 
-    protected fun mockUseEventColours(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+    protected fun mockUseEventColours(enabled: Boolean, appWidgetId: Int = this.appWidgetId) {
         mockBooleanConfigurationItem(BooleanConfigurationItem.UseEventColours, enabled, appWidgetId)
+        every { sharedPreferences.contains(BooleanConfigurationItem.UseEventColours.key) } returns true
+    }
 
-    protected fun verifyUseEventColours(appWidgetId: Int = this.appWidgetId) =
+    protected fun verifyUseEventColours(appWidgetId: Int = this.appWidgetId) {
         verifyBooleanConfigurationItem(BooleanConfigurationItem.UseEventColours, appWidgetId)
+        verify { sharedPreferences.contains(BooleanConfigurationItem.UseEventColours.key) }
+    }
 
-    protected fun mockColourSymbolsPerEvent(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+    protected fun mockColourSymbolsPerEvent(enabled: Boolean, appWidgetId: Int = this.appWidgetId) {
         mockBooleanConfigurationItem(BooleanConfigurationItem.ColourSymbolsPerEvent, enabled, appWidgetId)
+        every { sharedPreferences.contains(BooleanConfigurationItem.ColourSymbolsPerEvent.key) } returns true
+    }
 
-    protected fun verifyColourSymbolsPerEvent(appWidgetId: Int = this.appWidgetId) =
+    protected fun verifyColourSymbolsPerEvent(appWidgetId: Int = this.appWidgetId) {
         verifyBooleanConfigurationItem(BooleanConfigurationItem.ColourSymbolsPerEvent, appWidgetId)
+        verify { sharedPreferences.contains(BooleanConfigurationItem.ColourSymbolsPerEvent.key) }
+    }
 
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =
         mockIntConfigurationItem(IntConfigurationItem.Page, page, appWidgetId)
@@ -390,11 +398,15 @@ open class BaseTest {
     protected fun verifyWidgetTextSize(appWidgetId: Int = this.appWidgetId) =
         verifyPercentageConfigurationItem(PercentageConfigurationItem.WidgetTextSize, appWidgetId)
 
-    protected fun mockWidgetSymbolSize(size: Int, appWidgetId: Int = this.appWidgetId) =
+    protected fun mockWidgetSymbolSize(size: Int, appWidgetId: Int = this.appWidgetId) {
         mockPercentageConfigurationItem(PercentageConfigurationItem.WidgetSymbolSize, Percentage(size), appWidgetId)
+        every { sharedPreferences.contains(PercentageConfigurationItem.WidgetSymbolSize.key) } returns true
+    }
 
-    protected fun verifyWidgetSymbolSize(appWidgetId: Int = this.appWidgetId) =
+    protected fun verifyWidgetSymbolSize(appWidgetId: Int = this.appWidgetId) {
         verifyPercentageConfigurationItem(PercentageConfigurationItem.WidgetSymbolSize, appWidgetId)
+        verify { sharedPreferences.contains(PercentageConfigurationItem.WidgetSymbolSize.key) }
+    }
 
     // COLOUR TRANSPARENCY
 

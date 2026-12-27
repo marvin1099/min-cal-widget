@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="calendar_use_individual_event_colours" tools:ignore="MissingTranslation">Use individual event colours for %1$s</string>
+</resources>
