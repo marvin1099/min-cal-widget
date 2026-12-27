@@ -15,6 +15,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Instance.TimedInstance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.filterVisibleInstances
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
+import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.perEventSymbolColours
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
@@ -34,6 +35,7 @@ import io.mockk.mockkObject
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.Arguments.of
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.MethodSource
@@ -96,6 +98,9 @@ internal class DaysServiceTest : BaseTest() {
         mockInstancesColour(testProperties.instancesColour)
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
         mockUseEventColours(testProperties.useEventColours)
+        if (testProperties.useEventColours && testProperties.instancesSymbolSet.supportsPerEventColours) {
+            mockColourSymbolsPerEvent(false)
+        }
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         if (testProperties.showWeekNumber) {
@@ -189,6 +194,9 @@ internal class DaysServiceTest : BaseTest() {
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         verifyUseEventColours()
+        if (testProperties.useEventColours && testProperties.instancesSymbolSet.supportsPerEventColours) {
+            verifyColourSymbolsPerEvent()
+        }
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
         }
@@ -502,6 +510,30 @@ internal class DaysServiceTest : BaseTest() {
         of(listOf(null, -23296), null),
         of(listOf(null, null), null)
     )
+
+    @ParameterizedTest
+    @MethodSource("getPerEventColourCases")
+    fun perEventSymbolColours_shouldKeepDotOrderAndFallback(colours: List<Colour.Argb?>, expected: List<Colour>?) {
+        val instances = colours.mapIndexed { index, colour ->
+            AllDayInstance(index, 1, false, systemLocalDate, systemLocalDate, colour)
+        }.reversed()
+
+        assertThat(instances.perEventSymbolColours(Colour.Hex("#FF123456"))).isEqualTo(expected)
+    }
+
+    private fun getPerEventColourCases(): List<Arguments> {
+        val orange = Colour.Argb(0xFFFFA500.toInt())
+        val green = Colour.Argb(0xFF00FF00.toInt())
+        val fallback = Colour.Hex("#FF123456")
+        return listOf(
+            of(emptyList<Colour.Argb>(), null),
+            of(listOf(orange), null),
+            of(listOf(orange, orange), null),
+            of(listOf(orange, green), listOf(orange, green)),
+            of(listOf(orange, null, green, orange), listOf(orange, fallback, green, orange)),
+            of(listOf(orange, green, green, green, green), null)
+        )
+    }
 
     private fun getSystemInstances(): Set<Instance> = (
         readTestResourceCsvFile("/system_all_day_instances.csv").map {

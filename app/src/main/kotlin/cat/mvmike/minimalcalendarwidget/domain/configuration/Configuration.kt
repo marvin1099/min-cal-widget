@@ -84,6 +84,10 @@ sealed class BooleanConfigurationItem(
     data object UseEventColours : BooleanConfigurationItem(
         key = "USE_EVENT_COLOURS"
     )
+
+    data object ColourSymbolsPerEvent : BooleanConfigurationItem(
+        key = "COLOUR_SYMBOLS_PER_EVENT"
+    )
 }
 
 sealed class IntConfigurationItem(

@@ -268,6 +268,9 @@ class SettingsFragment :
         ).forEach { key ->
             key.asPreference()?.isEnabled = showEventSymbols
         }
+        BooleanConfigurationItem.ColourSymbolsPerEvent.key.asPreference()?.isEnabled =
+            EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId).supportsPerEventColours &&
+            BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
 
         enumConfigurationItems().forEach {
             it.asListPreference()?.apply {
@@ -320,7 +323,8 @@ class SettingsFragment :
         BooleanConfigurationItem.AllowPagination,
         BooleanConfigurationItem.UnderlineToday,
         BooleanConfigurationItem.OutlineToday,
-        BooleanConfigurationItem.UseEventColours
+        BooleanConfigurationItem.UseEventColours,
+        BooleanConfigurationItem.ColourSymbolsPerEvent
     )
 
     private fun percentageConfigurationItems() = setOf(

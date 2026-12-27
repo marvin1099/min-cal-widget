@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <dimen name="widget_cell_text_size">12sp</dimen>
+    <string name="colour_symbols_per_event" tools:ignore="MissingTranslation">Colour individual dots</string>
+    <string name="colour_symbols_per_event_summary" tools:ignore="MissingTranslation">Use individual event colours in Minimal and Vertical for up to four events.</string>
+</resources>

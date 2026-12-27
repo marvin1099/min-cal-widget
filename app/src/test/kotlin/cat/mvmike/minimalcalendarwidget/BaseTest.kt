@@ -316,6 +316,12 @@ open class BaseTest {
     protected fun verifyUseEventColours(appWidgetId: Int = this.appWidgetId) =
         verifyBooleanConfigurationItem(BooleanConfigurationItem.UseEventColours, appWidgetId)
 
+    protected fun mockColourSymbolsPerEvent(enabled: Boolean, appWidgetId: Int = this.appWidgetId) =
+        mockBooleanConfigurationItem(BooleanConfigurationItem.ColourSymbolsPerEvent, enabled, appWidgetId)
+
+    protected fun verifyColourSymbolsPerEvent(appWidgetId: Int = this.appWidgetId) =
+        verifyBooleanConfigurationItem(BooleanConfigurationItem.ColourSymbolsPerEvent, appWidgetId)
+
     protected fun mockPage(page: Int, appWidgetId: Int = this.appWidgetId) =
         mockIntConfigurationItem(IntConfigurationItem.Page, page, appWidgetId)
 

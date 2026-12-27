@@ -3,6 +3,9 @@
 package cat.mvmike.minimalcalendarwidget.infrastructure.resolver
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
@@ -16,6 +19,8 @@ import androidx.core.graphics.toColorInt
 import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.domain.Cell
 import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
+import kotlin.math.ceil
 
 object GraphicResolver {
 
@@ -121,18 +126,45 @@ object GraphicResolver {
         backgroundColour: Int?,
         outlineLayout: Int?,
         outlineAlpha: Int?,
-        cells: List<Pair<RemoteViews?, Cell>>
+        cells: List<Pair<RemoteViews?, Cell?>>
     ) {
         val dayRowRemoteView = getById(context, outlineLayout ?: R.layout.row)
         backgroundColour?.setAsBackground(dayRowRemoteView, R.id.row)
         outlineAlpha?.setAsImageAlpha(dayRowRemoteView, R.id.row_outline)
         cells.forEach { (cellRemoteView, cell) ->
             cellRemoteView?.let {
-                cell.addToRemoteView(context, it, R.id.cell)
+                cell?.addToRemoteView(context, it, R.id.cell)
                 dayRowRemoteView.addView(R.id.row, it)
             }
         }
         weekRowRemoteView.addView(R.id.row, dayRowRemoteView)
+    }
+
+    fun createEventDots(context: Context, symbolSet: SymbolSet, relativeSize: Float, colours: List<Colour>): RemoteViews {
+        val textSize = context.resources.getDimension(R.dimen.widget_cell_text_size) * relativeSize
+        val diameter = textSize / 6f
+        val pitch = textSize * 0.36f
+        val rows = when {
+            symbolSet == SymbolSet.VERTICAL || colours.size == 2 -> List(colours.size) { 1 }
+            colours.size == 3 -> listOf(1, 2)
+            else -> listOf(2, 2)
+        }
+        val size = ceil(maxOf(textSize, (rows.size - 1) * pitch + diameter)).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        var index = 0
+        rows.forEachIndexed { row, columns ->
+            val y = (size - (rows.size - 1) * pitch) / 2f + row * pitch
+            repeat(columns) { column ->
+                val x = (size - (columns - 1) * pitch) / 2f + column * pitch
+                paint.color = getColour(context, colours[index++])
+                canvas.drawCircle(x, y, diameter / 2f, paint)
+            }
+        }
+        return getById(context, R.layout.event_dots).apply {
+            setImageViewBitmap(R.id.cell, bitmap)
+        }
     }
 
     // COLOUR

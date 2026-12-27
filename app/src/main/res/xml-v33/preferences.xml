@@ -94,6 +94,12 @@
             android:summary="@string/use_event_colours_summary"
             android:title="@string/use_event_colours" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:icon="@drawable/ic_palette"
+            android:key="COLOUR_SYMBOLS_PER_EVENT"
+            android:summary="@string/colour_symbols_per_event_summary"
+            android:title="@string/colour_symbols_per_event" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineSeekBarPreference
             android:defaultValue="20"
             android:icon="@drawable/ic_gradient"
