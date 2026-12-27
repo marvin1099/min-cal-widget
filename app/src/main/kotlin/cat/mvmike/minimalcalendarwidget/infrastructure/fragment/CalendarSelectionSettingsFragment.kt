@@ -119,13 +119,15 @@ class CalendarSelectionSettingsFragment :
                     if (useEventColours) {
                         preferenceCategory.addPreference(calendarColourPreference(calendar, checkBoxPreference))
                         val selection = CalendarEventColourSelection(calendar.id)
-                        preferenceCategory.addPreference(MultilineCheckBoxPreference(preferenceScreen.context).apply {
-                            isPersistent = false
-                            key = selection.key
-                            title = context.getString(R.string.calendar_use_individual_event_colours, calendar.displayName)
-                            isChecked = selection.get(context, appWidgetId)
-                            isPersistent = true
-                        })
+                        preferenceCategory.addPreference(
+                            MultilineCheckBoxPreference(preferenceScreen.context).apply {
+                                isPersistent = false
+                                key = selection.key
+                                title = context.getString(R.string.calendar_use_individual_event_colours, calendar.displayName)
+                                isChecked = selection.get(context, appWidgetId)
+                                isPersistent = true
+                            }
+                        )
                     }
                 }
             }
