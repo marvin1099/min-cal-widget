@@ -93,6 +93,7 @@ internal class DaysServiceTest : BaseTest() {
             mockFocusOnCurrentWeek(testProperties.focusOnCurrentWeek)
         }
         mockInstancesSymbolSet(testProperties.instancesSymbolSet)
+        mockWidgetSymbolSize(testProperties.symbolSize)
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             mockGetRuntimeSDK(31)
         }
@@ -192,6 +193,7 @@ internal class DaysServiceTest : BaseTest() {
             verifyFocusOnCurrentWeek()
         }
         verifyInstancesSymbolSet()
+        verifyWidgetSymbolSize()
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         verifyUseEventColours()
@@ -259,7 +261,8 @@ internal class DaysServiceTest : BaseTest() {
             val dotCount = "·∶∴∷".indexOf(expectedDayProperties.instancesSymbol) + 1
             val usesLargeDots = testProperties.instancesSymbolSet == SymbolSet.LARGE_DOTS && dotCount > 0
             val symbolRemoteView = if (usesLargeDots) largeDotsRv else instancesSymbolRemoteView
-            val symbolSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize
+            val symbolSize = testProperties.textSize.relativeValue * testProperties.instancesSymbolSet.relativeSize *
+                testProperties.expectedSymbolScale
             if (usesLargeDots) {
                 val singleColour = when {
                     isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
@@ -745,7 +748,20 @@ internal class DaysServiceTest : BaseTest() {
         ).let { cases ->
             cases +
                 cases.first().copy(useEventColours = true) +
+                cases.first().copy(useEventColours = true, symbolSize = 100, expectedSymbolScale = 1.5f) +
+                cases.first().copy(symbolSize = 0, expectedSymbolScale = 0.5f) +
+                cases.first().copy(symbolSize = 100, expectedSymbolScale = 1.5f) +
                 cases.first().copy(instancesSymbolSet = SymbolSet.LARGE_DOTS) +
+                cases.first().copy(
+                    instancesSymbolSet = SymbolSet.LARGE_DOTS,
+                    symbolSize = 0,
+                    expectedSymbolScale = 0.5f
+                ) +
+                cases.first().copy(
+                    instancesSymbolSet = SymbolSet.LARGE_DOTS,
+                    symbolSize = 100,
+                    expectedSymbolScale = 1.5f
+                ) +
                 cases.first().copy(instancesSymbolSet = SymbolSet.LARGE_DOTS, useEventColours = true) +
                 cases.first().copy(
                     showDeclinedEvents = true,
@@ -809,6 +825,8 @@ internal class DaysServiceTest : BaseTest() {
         val widgetTheme: Theme,
         val transparency: Transparency,
         val textSize: TextSize,
+        val symbolSize: Int = 50,
+        val expectedSymbolScale: Float = 1f,
         val allowPagination: Boolean = false,
         val page: Int = 0,
         val focusOnCurrentWeek: Boolean,
