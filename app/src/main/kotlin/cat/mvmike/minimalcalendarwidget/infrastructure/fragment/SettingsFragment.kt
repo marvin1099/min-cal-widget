@@ -203,12 +203,12 @@ class SettingsFragment :
             builder.setNeutralButton(neutralButtonTextRes) { _, _ ->
                 if (configurationItem == ColourConfigurationItem.InstancesTodayColour) {
                     val choices = listOf(TextColour.InstancesTodayDefault, TextColour.FollowEventColours)
-                    AlertDialog.Builder(context)
+                    AlertDialog
+                        .Builder(context)
                         .setTitle(R.string.today_colour_source)
                         .setItems(choices.map { it.getDisplayValue(context) }.toTypedArray()) { _, index ->
                             configurationItem.set(context, appWidgetId, choices[index])
-                        }
-                        .show()
+                        }.show()
                 } else {
                     configurationItem.set(context, appWidgetId, neutralButtonColour)
                 }
