@@ -514,9 +514,10 @@ internal class DaysServiceTest : BaseTest() {
     @ParameterizedTest
     @MethodSource("getPerEventColourCases")
     fun perEventSymbolColours_shouldKeepDotOrderAndFallback(colours: List<Colour.Argb?>, expected: List<Colour>?) {
-        val instances = colours.mapIndexed { index, colour ->
-            AllDayInstance(index, 1, false, systemLocalDate, systemLocalDate, colour)
-        }.reversed()
+        val instances = colours
+            .mapIndexed { index, colour ->
+                AllDayInstance(index, 1, false, systemLocalDate, systemLocalDate, colour)
+            }.reversed()
 
         assertThat(instances.perEventSymbolColours(Colour.Hex("#FF123456"))).isEqualTo(expected)
     }

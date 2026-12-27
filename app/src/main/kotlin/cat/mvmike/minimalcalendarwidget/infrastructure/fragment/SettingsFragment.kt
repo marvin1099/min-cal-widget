@@ -268,7 +268,9 @@ class SettingsFragment :
         ).forEach { key ->
             key.asPreference()?.isEnabled = showEventSymbols
         }
-        BooleanConfigurationItem.ColourSymbolsPerEvent.key.asPreference()?.isEnabled =
+        BooleanConfigurationItem.ColourSymbolsPerEvent.key
+            .asPreference()
+            ?.isEnabled =
             EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId).supportsPerEventColours &&
             BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
 
