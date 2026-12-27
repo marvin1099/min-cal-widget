@@ -100,6 +100,7 @@ internal class DaysServiceTest : BaseTest() {
         mockUseEventColours(testProperties.useEventColours)
         if (testProperties.useEventColours) {
             every { sharedPreferences.getString(match { it.startsWith("CALENDAR_COLOUR_OVERRIDE_") }, null) } returns null
+            every { sharedPreferences.getBoolean(match { it.startsWith("CALENDAR_EVENT_COLOUR_SELECTION_") }, true) } returns true
         }
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
@@ -195,7 +196,10 @@ internal class DaysServiceTest : BaseTest() {
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         verifyUseEventColours()
         if (testProperties.useEventColours) {
-            verify { sharedPreferences.getString(match { it.startsWith("CALENDAR_COLOUR_OVERRIDE_") }, null) }
+            verify {
+                sharedPreferences.getString(match { it.startsWith("CALENDAR_COLOUR_OVERRIDE_") }, null)
+                sharedPreferences.getBoolean(match { it.startsWith("CALENDAR_EVENT_COLOUR_SELECTION_") }, true)
+            }
         }
         if (testProperties.instancesColour is TextColour.SystemAccent) {
             verifyGetRuntimeSDK()
@@ -520,6 +524,9 @@ internal class DaysServiceTest : BaseTest() {
         assertThat(instance.displayColourWithOverride(null)).isEqualTo(orange)
         assertThat(instance.displayColourWithOverride(green)).isEqualTo(green)
         assertThat(instance.copy(eventColour = orange).displayColourWithOverride(green)).isEqualTo(orange)
+        assertThat(instance.copy(eventColour = orange).displayColourWithOverride(green, useIndividualEventColours = false)).isEqualTo(green)
+        assertThat(instance.displayColourWithOverride(null, useIndividualEventColours = false, calendarColour = green)).isEqualTo(green)
+        assertThat(instance.displayColourWithOverride(null, useIndividualEventColours = false)).isNull()
     }
 
     private fun getSystemInstances(): Set<Instance> = (

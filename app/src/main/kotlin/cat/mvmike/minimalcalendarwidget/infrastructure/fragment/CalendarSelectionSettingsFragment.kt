@@ -17,6 +17,7 @@ import cat.mvmike.minimalcalendarwidget.R
 import cat.mvmike.minimalcalendarwidget.application.RedrawWidgetUseCase
 import cat.mvmike.minimalcalendarwidget.domain.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.Colour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarEventColourSelection
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarVisibilitySelection
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.DefaultVisibleCalendars
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.UseEventColours
@@ -117,6 +118,14 @@ class CalendarSelectionSettingsFragment :
                     preferenceCategory.addPreference(checkBoxPreference)
                     if (useEventColours) {
                         preferenceCategory.addPreference(calendarColourPreference(calendar, checkBoxPreference))
+                        val selection = CalendarEventColourSelection(calendar.id)
+                        preferenceCategory.addPreference(MultilineCheckBoxPreference(preferenceScreen.context).apply {
+                            isPersistent = false
+                            key = selection.key
+                            title = context.getString(R.string.calendar_use_individual_event_colours, calendar.displayName)
+                            isChecked = selection.get(context, appWidgetId)
+                            isPersistent = true
+                        })
                     }
                 }
             }

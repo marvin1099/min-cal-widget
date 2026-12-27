@@ -52,6 +52,13 @@ sealed class BooleanConfigurationItem(
             key = "CALENDAR_VISIBILITY_SELECTION_$calendarId"
         )
 
+    data class CalendarEventColourSelection(
+        val calendarId: Int
+    ) : BooleanConfigurationItem(
+            key = "CALENDAR_EVENT_COLOUR_SELECTION_$calendarId",
+            defaultValue = true
+        )
+
     data object DefaultVisibleCalendars : BooleanConfigurationItem(
         key = "DEFAULT_VISIBLE_CALENDARS",
         defaultValue = true
