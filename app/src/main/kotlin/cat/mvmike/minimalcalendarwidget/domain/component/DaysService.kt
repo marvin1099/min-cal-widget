@@ -18,6 +18,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfiguration
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextSize
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Transparency
@@ -69,7 +70,8 @@ object DaysService {
 
         val instancesSymbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
-        val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
+        val todayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId)
+        val instancesTodayColour = todayColour.getInstancesColour(widgetTheme)
         val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
         val colourSymbolsPerEvent = useEventColours && instancesSymbolSet.supportsPerEventColours &&
             BooleanConfigurationItem.ColourSymbolsPerEvent.get(context, appWidgetId)
@@ -133,11 +135,9 @@ object DaysService {
                 )
                 val dayInstances = visibleInstanceSet.getInstancesForDay(currentDay, systemZoneId)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
-                val dayInstancesColour = when {
-                    isToday -> instancesTodayColour
-                    useEventColours -> dayInstances.sharedDisplayColour() ?: instancesColour
-                    else -> instancesColour
-                }
+                val useColoursForDay = if (isToday) todayColour == TextColour.FollowEventColours else useEventColours
+                val fallbackColour = if (isToday) instancesTodayColour else instancesColour
+                val dayInstancesColour = dayInstances.sharedDisplayColour().takeIf { useColoursForDay } ?: fallbackColour
                 val backgroundWithTransparency = dayCell.background
                     ?.let { GraphicResolver.getColourAsString(context, it) }
                     ?.withTransparency(
@@ -149,7 +149,7 @@ object DaysService {
                     )
 
                 val dayOfMonthRemoteView = GraphicResolver.createDayLayout(context)
-                val dotColours = if (colourSymbolsPerEvent && !isToday) dayInstances.perEventSymbolColours(instancesColour) else null
+                val dotColours = if (colourSymbolsPerEvent && useColoursForDay) dayInstances.perEventSymbolColours(fallbackColour) else null
                 val drawnSymbol = dotColours?.let {
                     GraphicResolver.createEventDots(context, instancesSymbolSet, symbolRelativeSize, it)
                 }

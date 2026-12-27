@@ -278,6 +278,8 @@ internal class DaysServiceTest : BaseTest() {
                         instancesSymbolRemoteView to Cell(
                             text = expectedDayProperties.instancesSymbol.toString(),
                             colour = when {
+                                isToday && testProperties.instancesTodayColour == TextColour.FollowEventColours &&
+                                    expectedDayProperties.eventSymbolColour != null -> expectedDayProperties.eventSymbolColour
                                 isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
                                 testProperties.useEventColours && expectedDayProperties.eventSymbolColour != null ->
                                     expectedDayProperties.eventSymbolColour
@@ -731,6 +733,7 @@ internal class DaysServiceTest : BaseTest() {
         ).let { cases ->
             cases +
                 cases.first().copy(useEventColours = true) +
+                cases.first().copy(instancesTodayColour = TextColour.FollowEventColours) +
                 cases.first().copy(
                     showDeclinedEvents = true,
                     expectedDayPropertiesResourcePath =

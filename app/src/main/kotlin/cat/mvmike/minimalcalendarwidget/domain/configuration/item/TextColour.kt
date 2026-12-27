@@ -44,6 +44,15 @@ sealed class TextColour {
         override fun getInstancesColour(widgetTheme: Theme) = Colour.Resource(R.color.instances_today)
     }
 
+    data object FollowEventColours : TextColour() {
+
+        override fun getDisplayValue(context: Context) = context.getString(R.string.follow_event_colours)
+
+        override fun getStoredValue() = "FOLLOW_EVENT_COLOURS"
+
+        override fun getInstancesColour(widgetTheme: Theme) = InstancesTodayDefault.getInstancesColour(widgetTheme)
+    }
+
     data object SystemAccent : TextColour() {
 
         override fun getDisplayValue(context: Context) =
@@ -77,6 +86,7 @@ fun textColourFromStoredValue(
 ): TextColour = when {
     value == null -> default()
     allowInstancesTodayDefault && value == INSTANCES_TODAY_DEFAULT_KEY -> InstancesTodayDefault
+    allowInstancesTodayDefault && value == TextColour.FollowEventColours.getStoredValue() -> TextColour.FollowEventColours
     allowSystemAccent && value == SYSTEM_ACCENT_KEY -> when {
         isSystemAccentAvailable() -> SystemAccent
         else -> CustomHex(DEFAULT_CUSTOM_HEX)

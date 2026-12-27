@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
 import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
@@ -165,7 +166,7 @@ class SettingsFragment :
             context = context,
             configurationItem = ColourConfigurationItem.InstancesTodayColour,
             titleRes = R.string.today_symbol_colour,
-            neutralButtonTextRes = R.string.default_colour,
+            neutralButtonTextRes = R.string.today_colour_source,
             neutralButtonColour = TextColour.InstancesTodayDefault
         )
     }
@@ -200,11 +201,17 @@ class SettingsFragment :
 
         if (neutralButtonTextRes != null) {
             builder.setNeutralButton(neutralButtonTextRes) { _, _ ->
-                configurationItem.set(
-                    context,
-                    appWidgetId,
-                    neutralButtonColour
-                )
+                if (configurationItem == ColourConfigurationItem.InstancesTodayColour) {
+                    val choices = listOf(TextColour.InstancesTodayDefault, TextColour.FollowEventColours)
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.today_colour_source)
+                        .setItems(choices.map { it.getDisplayValue(context) }.toTypedArray()) { _, index ->
+                            configurationItem.set(context, appWidgetId, choices[index])
+                        }
+                        .show()
+                } else {
+                    configurationItem.set(context, appWidgetId, neutralButtonColour)
+                }
             }
         }
 
@@ -300,6 +307,7 @@ class SettingsFragment :
         val widgetTheme = EnumConfigurationItem.WidgetTheme.get(context, appWidgetId)
         when (val colour = configurationItem.get(context, appWidgetId)) {
             is TextColour.SystemAccent,
+            is TextColour.FollowEventColours,
             is TextColour.InstancesTodayDefault -> {
                 pref.summary = colour.getDisplayValue(context)
                 pref.swatchColour = GraphicResolver.getColour(context, colour.getInstancesColour(widgetTheme))
