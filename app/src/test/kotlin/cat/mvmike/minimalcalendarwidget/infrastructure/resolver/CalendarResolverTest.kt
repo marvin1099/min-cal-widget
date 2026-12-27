@@ -42,7 +42,7 @@ internal class CalendarResolverTest : BaseTest() {
     private val zeroAlphaOrangeDisplayColour = 0x00FFA500
 
     private val instanceCursors = listOf(
-        InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, displayColour = orangeDisplayColour),
+        InstanceCursor(1, 10, 1657097518736, 1659775918428, null, ATTENDEE_STATUS_ACCEPTED, 0, orangeDisplayColour, orangeDisplayColour),
         InstanceCursor(2, 20, 1657065600000, 1657152000000, "America/Los_Angeles", ATTENDEE_STATUS_NONE, 1, displayColour = greenDisplayColour),
         InstanceCursor(3, 30, 1657097518738, 1659775918430, "CET", ATTENDEE_STATUS_DECLINED, 0),
         InstanceCursor(
@@ -223,6 +223,7 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getInt(6) } returns instanceCursors[1].allDay
         every { cursor.isNull(7) } returns false
         every { cursor.getInt(7) } returns instanceCursors[1].displayColour!!
+        every { cursor.isNull(8) } returns true
         justRun { cursor.close() }
 
         val result = CalendarResolver.getInstances(context, begin, end)
@@ -291,6 +292,8 @@ internal class CalendarResolverTest : BaseTest() {
         every { cursor.getInt(6) } returnsMany instanceCursors.map { it.allDay }
         every { cursor.isNull(7) } returnsMany instanceCursors.map { it.displayColour == null }
         every { cursor.getInt(7) } returnsMany instanceCursors.mapNotNull { it.displayColour }
+        every { cursor.isNull(8) } returnsMany instanceCursors.map { it.eventColour == null }
+        every { cursor.getInt(8) } returnsMany instanceCursors.mapNotNull { it.eventColour }
         justRun { cursor.close() }
         mockGetSystemZoneId()
 
@@ -303,7 +306,8 @@ internal class CalendarResolverTest : BaseTest() {
                 isDeclined = false,
                 start = ZonedDateTime.parse("2022-07-06T11:51:58.736+03:00[Europe/Moscow]"),
                 end = ZonedDateTime.parse("2022-08-06T11:51:58.427+03:00[Europe/Moscow]"),
-                displayColour = Colour.Argb(orangeDisplayColour)
+                displayColour = Colour.Argb(orangeDisplayColour),
+                eventColour = Colour.Argb(orangeDisplayColour)
             ),
             AllDayInstance(
                 id = 2,
@@ -431,7 +435,8 @@ internal class CalendarResolverTest : BaseTest() {
         val zoneId: String?,
         val status: Int,
         val allDay: Int,
-        val displayColour: Int? = null
+        val displayColour: Int? = null,
+        val eventColour: Int? = null
     )
 
     private data class CalendarCursor(

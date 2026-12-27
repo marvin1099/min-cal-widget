@@ -6,6 +6,7 @@ import android.content.Context
 import android.text.Layout
 import android.widget.RemoteViews
 import cat.mvmike.minimalcalendarwidget.domain.Cell
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Day
 import cat.mvmike.minimalcalendarwidget.domain.Instance
 import cat.mvmike.minimalcalendarwidget.domain.Variant
@@ -13,6 +14,7 @@ import cat.mvmike.minimalcalendarwidget.domain.Variant.MONTH
 import cat.mvmike.minimalcalendarwidget.domain.Variant.WEEK
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem.CalendarVisibilitySelection
+import cat.mvmike.minimalcalendarwidget.domain.configuration.CalendarColourOverride
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
@@ -100,6 +102,15 @@ object DaysService {
             }
         }
         val visibleInstanceSet = instanceSet.filterVisibleInstances(visibleCalendarIds, showDeclinedEvents)
+        val calendarOverrides = if (useEventColours) {
+            visibleInstanceSet.map { it.calendarId }.toSet().mapNotNull { calendarId ->
+                CalendarColourOverride(calendarId).get(context, appWidgetId)?.let {
+                    calendarId to Colour.Argb(GraphicResolver.getColour(it))
+                }
+            }.toMap()
+        } else {
+            emptyMap()
+        }
 
         for (week in 0 until variant.numWeeks) {
             val weekRowRemoteView: RemoteViews = GraphicResolver.createDaysRow(context)
@@ -131,7 +142,8 @@ object DaysService {
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
                 val dayInstancesColour = when {
                     isToday -> instancesTodayColour
-                    useEventColours -> dayInstances.sharedDisplayColour() ?: instancesColour
+                    useEventColours -> dayInstances.sharedDisplayColour { it.displayColourWithOverride(calendarOverrides[it.calendarId]) }
+                        ?: instancesColour
                     else -> instancesColour
                 }
                 val backgroundWithTransparency = dayCell.background
@@ -248,8 +260,11 @@ object DaysService {
         systemZoneId: ZoneId
     ) = filter { it.isInDay(day.dayLocalDate, systemZoneId) }
 
-    internal fun List<Instance>.sharedDisplayColour() =
-        firstOrNull()?.displayColour?.takeIf { colour -> all { it.displayColour == colour } }
+    internal fun Instance.displayColourWithOverride(calendarOverride: Colour.Argb?): Colour.Argb? =
+        if (calendarOverride == null) displayColour else eventColour ?: calendarOverride
+
+    internal fun List<Instance>.sharedDisplayColour(colourOf: (Instance) -> Colour.Argb? = Instance::displayColour) =
+        firstOrNull()?.let(colourOf)?.takeIf { colour -> all { colourOf(it) == colour } }
 
     private fun LocalDate.toCurrentWeekAndWeekDay(
         week: Int,

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="calendar_colour_for" tools:ignore="MissingTranslation">Colour for %1$s</string>
+    <string name="use_calendar_colour" tools:ignore="MissingTranslation">Use calendar colour</string>
+</resources>

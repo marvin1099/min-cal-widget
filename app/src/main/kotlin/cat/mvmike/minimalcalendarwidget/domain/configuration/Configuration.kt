@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
+import cat.mvmike.minimalcalendarwidget.domain.Colour
 import cat.mvmike.minimalcalendarwidget.domain.Percentage
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
@@ -210,6 +211,19 @@ sealed class ColourConfigurationItem(
     ) {
         override val defaultValue: TextColour = TextColour.InstancesTodayDefault
     }
+}
+
+data class CalendarColourOverride(val calendarId: Int) {
+    val key = "CALENDAR_COLOUR_OVERRIDE_$calendarId"
+
+    fun get(context: Context, appWidgetId: Int): Colour.Hex? {
+        val value = getConfiguration(context, appWidgetId).getString(key, null)
+        val colour = textColourFromStoredValue(value) { TextColour.SystemAccent }
+        return (colour as? TextColour.CustomHex)?.let { Colour.Hex(it.hexColour) }
+    }
+
+    fun set(context: Context, appWidgetId: Int, colour: Colour.Hex?) =
+        getConfiguration(context, appWidgetId).edit { putString(key, colour?.value) }
 }
 
 sealed class PercentageConfigurationItem<E : Percentage>(
