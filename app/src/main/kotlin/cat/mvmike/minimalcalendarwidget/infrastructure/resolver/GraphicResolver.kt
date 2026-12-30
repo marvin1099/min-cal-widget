@@ -13,6 +13,7 @@ import android.text.style.AlignmentSpan
 import android.text.style.ImageSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.text.style.TtsSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -25,6 +26,8 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import kotlin.math.roundToInt
 
 object GraphicResolver {
+
+    private const val LARGE_DOTS_FILL = 0.5f
 
     // ADD VISUAL COMPONENTS TO WIDGET
 
@@ -148,21 +151,21 @@ object GraphicResolver {
         symbol: Char,
         colours: List<Colour>
     ) = getById(context, R.layout.large_dots_cell).apply {
-        val size = context.resources.getDimension(R.dimen.widget_cell_text_size) * relativeSize
+        val size = context.resources.getDimension(R.dimen.widget_cell_text_size) * relativeSize * LARGE_DOTS_FILL
         val bitmap = createLargeDotsBitmap(context, size, colours.map { getColour(context, it) })
         setImageViewBitmap(R.id.cell, bitmap)
         setContentDescription(R.id.cell, symbol.toString())
     }
 
     fun getLargeDotsPreview(context: Context): CharSequence {
-        val label = SymbolSet.LARGE_DOTS.getDisplayValue(context)
         val symbols = SymbolSet.MINIMAL.getDisplayValue(context)
-        val size = context.resources.getDimension(R.dimen.large_dots_preview_size)
+        val size = context.resources.getDimension(R.dimen.large_dots_preview_size) * LARGE_DOTS_FILL
         val exampleColours = listOf(0xFFE53935.toInt(), 0xFF008755.toInt(), 0xFF327AF0.toInt(), 0xFFD57900.toInt())
 
-        return SpannableString("$label  $symbols").apply {
+        return SpannableString(symbols).apply {
+            setExclusiveSpan(TtsSpan.TextBuilder(SymbolSet.LARGE_DOTS.getDisplayValue(context)).build())
             LARGE_DOT_COUNTS.forEach { count ->
-                val start = label.length + 2 * count
+                val start = (count - 1) * 2
                 val bitmap = createLargeDotsBitmap(context, size, exampleColours.take(count))
                 setExclusiveSpan(ImageSpan(context, bitmap), start, start + 1)
             }
