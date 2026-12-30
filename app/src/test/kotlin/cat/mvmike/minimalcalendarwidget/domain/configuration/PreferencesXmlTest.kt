@@ -49,7 +49,8 @@ internal class PreferencesXmlTest {
 
         val expectedPercentageItems = listOf(
             PercentageConfigurationItem.WidgetTransparency,
-            PercentageConfigurationItem.WidgetTextSize
+            PercentageConfigurationItem.WidgetTextSize,
+            PercentageConfigurationItem.WidgetSymbolSize
         )
         expectedPercentageItems.forEach { item ->
             assertThat(preferences)

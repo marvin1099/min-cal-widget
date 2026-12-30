@@ -17,8 +17,8 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfiguratio
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.EnumConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationItem.Page
-import cat.mvmike.minimalcalendarwidget.domain.configuration.item.LARGE_DOT_COUNTS
 import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigurationItem
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.LARGE_DOT_COUNTS
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextSize
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
