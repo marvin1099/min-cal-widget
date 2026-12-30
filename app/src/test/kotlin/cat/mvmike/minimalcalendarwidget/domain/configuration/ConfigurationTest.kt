@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import cat.mvmike.minimalcalendarwidget.BaseTest
 import cat.mvmike.minimalcalendarwidget.R
-import cat.mvmike.minimalcalendarwidget.domain.Percentage
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Calendar
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
@@ -523,12 +522,11 @@ internal class ConfigurationTest : BaseTest() {
         @ParameterizedTest
         @ValueSource(ints = [0, 1, 5, 17, 50, 51, 72, 80, 99, 100])
         fun getWidgetSymbolSize_shouldReturnSharedPreferencesValue(percentage: Int) {
-            val symbolSize = Percentage(percentage)
             mockWidgetSymbolSize(percentage)
 
             val result = PercentageConfigurationItem.WidgetSymbolSize.get(context, appWidgetId)
 
-            assertThat(result).isEqualTo(symbolSize)
+            assertThat(result.value).isEqualTo(percentage)
             verifyWidgetSymbolSize()
             verify { editor wasNot Called }
         }
