@@ -513,6 +513,37 @@ internal class ConfigurationTest : BaseTest() {
             verifyWidgetTextSize()
             verify { editor wasNot Called }
         }
+
+        @ParameterizedTest
+        @ValueSource(ints = [0, 1, 5, 17, 50, 51, 72, 80, 99, 100])
+        fun getWidgetSymbolSize_shouldReturnSharedPreferencesValue(percentage: Int) {
+            val symbolSize = Percentage(percentage)
+            mockWidgetSymbolSize(percentage)
+
+            val result = PercentageConfigurationItem.WidgetSymbolSize.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(symbolSize)
+            verifyWidgetSymbolSize()
+            verify { editor wasNot Called }
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = [Int.MIN_VALUE, -1, 101, Int.MAX_VALUE])
+        fun getWidgetSymbolSize_shouldReturnDefaultValue_whenStoredValueIsOutOfRange(percentage: Int) {
+            mockSharedPreferences()
+            every {
+                sharedPreferences.getInt(
+                    PercentageConfigurationItem.WidgetSymbolSize.key,
+                    PercentageConfigurationItem.WidgetSymbolSize.defaultValue.percentage
+                )
+            } returns percentage
+
+            val result = PercentageConfigurationItem.WidgetSymbolSize.get(context, appWidgetId)
+
+            assertThat(result).isEqualTo(PercentageConfigurationItem.WidgetSymbolSize.defaultValue)
+            verifyWidgetSymbolSize()
+            verify { editor wasNot Called }
+        }
     }
 
     @Nested
@@ -842,6 +873,7 @@ internal class ConfigurationTest : BaseTest() {
         of(ColourConfigurationItem.InstancesColour, "INSTANCES_COLOUR"),
         of(ColourConfigurationItem.InstancesTodayColour, "INSTANCES_TODAY_COLOUR"),
         of(PercentageConfigurationItem.WidgetTransparency, "WIDGET_TRANSPARENCY"),
-        of(PercentageConfigurationItem.WidgetTextSize, "WIDGET_TEXT_SIZE")
+        of(PercentageConfigurationItem.WidgetTextSize, "WIDGET_TEXT_SIZE"),
+        of(PercentageConfigurationItem.WidgetSymbolSize, "WIDGET_SYMBOL_SIZE")
     )
 }
