@@ -540,7 +540,7 @@ internal class ConfigurationTest : BaseTest() {
             every {
                 sharedPreferences.getInt(
                     PercentageConfigurationItem.WidgetSymbolSize.key,
-                    PercentageConfigurationItem.WidgetSymbolSize.defaultValue.percentage
+                    PercentageConfigurationItem.WidgetSymbolSize.defaultValue.value
                 )
             } returns percentage
 
