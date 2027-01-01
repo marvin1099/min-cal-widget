@@ -25,6 +25,8 @@ internal class PreferencesXmlTest {
             BooleanConfigurationItem.AllowPagination,
             BooleanConfigurationItem.UnderlineToday,
             BooleanConfigurationItem.OutlineToday,
+            BooleanConfigurationItem.OutlineFollowsTodayColour,
+            BooleanConfigurationItem.UseSeparateTodayColour,
             BooleanConfigurationItem.UseEventColours
         )
         expectedBooleanItems.forEach { item ->
