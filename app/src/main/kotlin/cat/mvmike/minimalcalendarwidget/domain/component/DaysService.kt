@@ -20,6 +20,7 @@ import cat.mvmike.minimalcalendarwidget.domain.configuration.IntConfigurationIte
 import cat.mvmike.minimalcalendarwidget.domain.configuration.PercentageConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.LARGE_DOT_COUNTS
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
+import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextSize
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Theme
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.Transparency
@@ -78,6 +79,11 @@ object DaysService {
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
         val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
+        val outlineColour = if (outlineToday) {
+            (ColourConfigurationItem.TodayOutlineColour.get(context, appWidgetId) as? TextColour.CustomHex)?.getInstancesColour(widgetTheme)
+        } else {
+            null
+        }
         val weekFields = when (BooleanConfigurationItem.ShowWeekNumber.get(context, appWidgetId)) {
             true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
             else -> null
@@ -175,6 +181,7 @@ object DaysService {
                     backgroundColour = backgroundWithTransparency,
                     outlineLayout = widgetTheme.dayOutlineLayout.takeIf { isOutlined },
                     outlineAlpha = transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
+                    outlineColour = outlineColour.takeIf { isOutlined },
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),

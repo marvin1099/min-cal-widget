@@ -182,6 +182,13 @@ class SettingsFragment :
     private fun fillColourPreferences(context: Context) {
         fillColourPreference(
             context = context,
+            configurationItem = ColourConfigurationItem.TodayOutlineColour,
+            titleRes = R.string.today_outline_colour,
+            neutralButtonTextRes = R.string.default_colour,
+            neutralButtonColour = TextColour.OutlineThemeDefault
+        )
+        fillColourPreference(
+            context = context,
             configurationItem = ColourConfigurationItem.InstancesColour,
             titleRes = R.string.symbol_colour,
             neutralButtonTextRes = R.string.system_accent.takeIf { isSystemAccentAvailable() },
@@ -323,10 +330,14 @@ class SettingsFragment :
 
         updateColourPreference(context, ColourConfigurationItem.InstancesColour)
         updateColourPreference(context, ColourConfigurationItem.InstancesTodayColour)
+        updateColourPreference(context, ColourConfigurationItem.TodayOutlineColour)
 
         booleanConfigurationItems().forEach {
             it.asCheckBoxPreference()?.updateWithoutPersisting { isChecked = it.get(context, appWidgetId) }
         }
+        ColourConfigurationItem.TodayOutlineColour.key
+            .asPreference()
+            ?.isVisible = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
 
         percentageConfigurationItems().forEach {
             it.asSeekBarPreference()?.updateWithoutPersisting { value = it.get(context, appWidgetId).value }
