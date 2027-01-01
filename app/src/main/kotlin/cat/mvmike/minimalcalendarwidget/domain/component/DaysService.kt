@@ -159,8 +159,8 @@ object DaysService {
                         relativeSize = symbolRelativeSize,
                         symbol = instancesSymbol,
                         colours = dayInstances.largeDotColours(
-                            fallback = if (isToday) instancesTodayColour else instancesColour,
-                            individualColours = useEventColours && !isToday
+                            fallback = if (isToday && useSeparateTodayColour) instancesTodayColour else instancesColour,
+                            individualColours = useEventColours && !(isToday && useSeparateTodayColour)
                         )
                     )
                 } else {
