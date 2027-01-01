@@ -303,18 +303,41 @@ class SettingsFragment :
 
         val symbolSet = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId)
         val showEventSymbols = symbolSet != SymbolSet.NONE
+        val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
+        val outlineFollowsTodayColour = outlineToday && BooleanConfigurationItem.OutlineFollowsTodayColour.get(context, appWidgetId)
+        val useSeparateTodayColour = BooleanConfigurationItem.UseSeparateTodayColour.get(context, appWidgetId)
+        val usesTodaySymbolColour = showEventSymbols || outlineFollowsTodayColour
+        val usesRegularSymbolColour = showEventSymbols || (outlineFollowsTodayColour && !useSeparateTodayColour)
         setOf(
             BooleanConfigurationItem.ShowDeclinedEvents.key,
             VISIBLE_CALENDAR_SELECTION_KEY,
             ColourConfigurationItem.InstancesColour.key,
-            ColourConfigurationItem.InstancesTodayColour.key,
-            BooleanConfigurationItem.UseEventColours.key,
-            PercentageConfigurationItem.WidgetSymbolSize.key
+            BooleanConfigurationItem.UseEventColours.key
         ).forEach { key ->
-            key.asPreference()?.isEnabled = showEventSymbols
+            key.asPreference()?.isEnabled = usesRegularSymbolColour
         }
+        PercentageConfigurationItem.WidgetSymbolSize.key
+            .asPreference()
+            ?.isEnabled = showEventSymbols
+        BooleanConfigurationItem.OutlineFollowsTodayColour.key
+            .asPreference()
+            ?.isVisible = outlineToday
+        BooleanConfigurationItem.UseSeparateTodayColour.key
+            .asPreference()
+            ?.isEnabled = usesTodaySymbolColour
+        ColourConfigurationItem.InstancesTodayColour.key
+            .asPreference()
+            ?.isEnabled = usesTodaySymbolColour && useSeparateTodayColour
+        ColourConfigurationItem.TodayOutlineColour.key
+            .asPreference()
+            ?.isVisible = outlineToday && !outlineFollowsTodayColour
         BooleanConfigurationItem.UseEventColours.key.asPreference()?.setSummary(
-            if (symbolSet == SymbolSet.LARGE_DOTS) R.string.large_dots_event_colours_summary else R.string.use_event_colours_summary
+            when {
+                symbolSet == SymbolSet.LARGE_DOTS && useSeparateTodayColour -> R.string.large_dots_event_colours_summary
+                symbolSet == SymbolSet.LARGE_DOTS -> R.string.large_dots_event_colours_including_today_summary
+                useSeparateTodayColour -> R.string.use_event_colours_summary
+                else -> R.string.use_event_colours_including_today_summary
+            }
         )
 
         enumConfigurationItems().forEach {
@@ -335,9 +358,6 @@ class SettingsFragment :
         booleanConfigurationItems().forEach {
             it.asCheckBoxPreference()?.updateWithoutPersisting { isChecked = it.get(context, appWidgetId) }
         }
-        ColourConfigurationItem.TodayOutlineColour.key
-            .asPreference()
-            ?.isVisible = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
 
         percentageConfigurationItems().forEach {
             it.asSeekBarPreference()?.updateWithoutPersisting { value = it.get(context, appWidgetId).value }
@@ -368,6 +388,8 @@ class SettingsFragment :
         BooleanConfigurationItem.AllowPagination,
         BooleanConfigurationItem.UnderlineToday,
         BooleanConfigurationItem.OutlineToday,
+        BooleanConfigurationItem.OutlineFollowsTodayColour,
+        BooleanConfigurationItem.UseSeparateTodayColour,
         BooleanConfigurationItem.UseEventColours
     )
 

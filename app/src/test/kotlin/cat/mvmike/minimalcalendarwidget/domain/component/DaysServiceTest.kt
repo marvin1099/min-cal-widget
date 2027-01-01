@@ -17,6 +17,7 @@ import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.filterVisib
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.getInstancesForDay
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.largeDotColours
 import cat.mvmike.minimalcalendarwidget.domain.component.DaysService.sharedDisplayColour
+import cat.mvmike.minimalcalendarwidget.domain.configuration.BooleanConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.ColourConfigurationItem
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.SymbolSet
 import cat.mvmike.minimalcalendarwidget.domain.configuration.item.TextColour
@@ -100,6 +101,8 @@ internal class DaysServiceTest : BaseTest() {
         mockInstancesColour(testProperties.instancesColour)
         mockInstancesColour(testProperties.instancesTodayColour, ColourConfigurationItem.InstancesTodayColour)
         mockUseEventColours(testProperties.useEventColours)
+        val separateTodayColour = BooleanConfigurationItem.UseSeparateTodayColour
+        every { sharedPreferences.getBoolean(separateTodayColour.key, true) } returns testProperties.useSeparateTodayColour
         mockShowDeclinedEvents(testProperties.showDeclinedEvents)
         mockShowWeekNumber(testProperties.showWeekNumber)
         if (testProperties.showWeekNumber) {
@@ -107,8 +110,10 @@ internal class DaysServiceTest : BaseTest() {
         }
         mockUnderlineToday(testProperties.underlineToday)
         mockOutlineToday(testProperties.outlineToday)
+        val outlineFollowsTodayColour = BooleanConfigurationItem.OutlineFollowsTodayColour
+        every { sharedPreferences.getBoolean(outlineFollowsTodayColour.key, false) } returns testProperties.outlineFollowsTodayColour
         val outlineColour = TextColour.CustomHex("#FF44AA66")
-        if (testProperties.outlineToday) {
+        if (testProperties.outlineToday && !testProperties.outlineFollowsTodayColour) {
             mockInstancesColour(outlineColour, ColourConfigurationItem.TodayOutlineColour)
         }
         mockDefaultVisibleCalendars(testProperties.defaultVisibleCalendars)
@@ -202,7 +207,7 @@ internal class DaysServiceTest : BaseTest() {
         verifyInstancesColour()
         verifyInstancesColour(ColourConfigurationItem.InstancesTodayColour)
         verifyUseEventColours()
-        if (testProperties.outlineToday) {
+        if (testProperties.outlineToday && !testProperties.outlineFollowsTodayColour) {
             verifyInstancesColour(ColourConfigurationItem.TodayOutlineColour)
         }
         if (testProperties.instancesColour is TextColour.SystemAccent) {
@@ -214,6 +219,10 @@ internal class DaysServiceTest : BaseTest() {
         }
         verifyUnderlineToday()
         verifyOutlineToday()
+        verify { sharedPreferences.getBoolean(separateTodayColour.key, true) }
+        if (testProperties.outlineToday) {
+            verify { sharedPreferences.getBoolean(outlineFollowsTodayColour.key, false) }
+        }
 
         verify(exactly = variant.numWeeks) { GraphicResolver.createDaysRow(context) }
 
@@ -266,6 +275,17 @@ internal class DaysServiceTest : BaseTest() {
 
             val isToday = expectedDayProperties.isToday && (!testProperties.allowPagination || testProperties.page == 0)
             val isOutlined = isToday && testProperties.outlineToday
+            val usesSeparateColour = isToday && testProperties.useSeparateTodayColour
+            val expectedSymbolColour = when {
+                usesSeparateColour -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
+                testProperties.useEventColours && expectedDayProperties.eventSymbolColour != null -> expectedDayProperties.eventSymbolColour
+                else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
+            }
+            val expectedOutlineColour = if (testProperties.outlineFollowsTodayColour) {
+                expectedSymbolColour
+            } else {
+                outlineColour.getInstancesColour(testProperties.widgetTheme)
+            }
             val dotCount = "·∶∴∷".indexOf(expectedDayProperties.instancesSymbol) + 1
             val usesLargeDots = testProperties.instancesSymbolSet == SymbolSet.LARGE_DOTS && dotCount > 0
             val symbolRemoteView = if (usesLargeDots) largeDotsRv else instancesSymbolRemoteView
@@ -273,7 +293,7 @@ internal class DaysServiceTest : BaseTest() {
                 testProperties.expectedSymbolScale
             if (usesLargeDots) {
                 val singleColour = when {
-                    isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
+                    usesSeparateColour -> expectedSymbolColour
                     !testProperties.useEventColours -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
                     else -> expectedDayProperties.eventSymbolColour
                 }
@@ -286,7 +306,7 @@ internal class DaysServiceTest : BaseTest() {
                             colours.size == dotCount &&
                                 (singleColour == null || colours.all { it == singleColour }) &&
                                 (
-                                    !testProperties.useEventColours || expectedDayProperties.dotColours.isEmpty() ||
+                                    usesSeparateColour || !testProperties.useEventColours || expectedDayProperties.dotColours.isEmpty() ||
                                         colours.toSet() == expectedDayProperties.dotColours
                                 )
                         }
@@ -301,7 +321,7 @@ internal class DaysServiceTest : BaseTest() {
                     backgroundColour = cellDay.background?.let { expectedBackground },
                     outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { isOutlined },
                     outlineAlpha = testProperties.transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
-                    outlineColour = outlineColour.getInstancesColour(testProperties.widgetTheme).takeIf { isOutlined },
+                    outlineColour = expectedOutlineColour.takeIf { isOutlined },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
@@ -313,12 +333,7 @@ internal class DaysServiceTest : BaseTest() {
                         ),
                         symbolRemoteView to Cell(
                             text = expectedDayProperties.instancesSymbol.toString(),
-                            colour = when {
-                                isToday -> testProperties.instancesTodayColour.getInstancesColour(testProperties.widgetTheme)
-                                testProperties.useEventColours && expectedDayProperties.eventSymbolColour != null ->
-                                    expectedDayProperties.eventSymbolColour
-                                else -> testProperties.instancesColour.getInstancesColour(testProperties.widgetTheme)
-                            },
+                            colour = expectedSymbolColour,
                             relativeSize = symbolSize,
                             bold = true
                         ).takeUnless { usesLargeDots }
@@ -773,6 +788,28 @@ internal class DaysServiceTest : BaseTest() {
                 ) +
                 cases.first().copy(instancesSymbolSet = SymbolSet.LARGE_DOTS, useEventColours = true) +
                 cases.first().copy(
+                    instancesSymbolSet = SymbolSet.LARGE_DOTS,
+                    useEventColours = true,
+                    useSeparateTodayColour = false,
+                    outlineToday = true,
+                    outlineFollowsTodayColour = true
+                ) +
+                cases.first().copy(
+                    useEventColours = true,
+                    useSeparateTodayColour = false,
+                    outlineToday = true,
+                    outlineFollowsTodayColour = true
+                ) +
+                cases.first().copy(
+                    instancesTodayColour = TextColour.CustomHex("#FF44AA66"),
+                    outlineToday = true,
+                    outlineFollowsTodayColour = true
+                ) +
+                cases.first().copy(
+                    useSeparateTodayColour = false,
+                    outlineToday = true
+                ) +
+                cases.first().copy(
                     showDeclinedEvents = true,
                     expectedDayPropertiesResourcePath =
                         "/test_case/component/day/day_properties_MONDAY_MINIMAL_default_visible_calendars_with_declined.csv"
@@ -842,10 +879,12 @@ internal class DaysServiceTest : BaseTest() {
         val instancesColour: TextColour,
         val instancesTodayColour: TextColour = TextColour.InstancesTodayDefault,
         val useEventColours: Boolean = false,
+        val useSeparateTodayColour: Boolean = true,
         val instancesSymbolSet: SymbolSet,
         val showDeclinedEvents: Boolean,
         val underlineToday: Boolean = true,
         val outlineToday: Boolean = false,
+        val outlineFollowsTodayColour: Boolean = false,
         val defaultVisibleCalendars: Boolean,
         val visibleCalendarIds: Set<Int>,
         val shouldIncludeInstancesSymbolRemoteView: Boolean,

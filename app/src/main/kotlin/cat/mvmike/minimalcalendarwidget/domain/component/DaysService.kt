@@ -76,10 +76,12 @@ object DaysService {
         val instancesColour = ColourConfigurationItem.InstancesColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val instancesTodayColour = ColourConfigurationItem.InstancesTodayColour.get(context, appWidgetId).getInstancesColour(widgetTheme)
         val useEventColours = BooleanConfigurationItem.UseEventColours.get(context, appWidgetId)
+        val useSeparateTodayColour = BooleanConfigurationItem.UseSeparateTodayColour.get(context, appWidgetId)
         val showDeclinedEvents = BooleanConfigurationItem.ShowDeclinedEvents.get(context, appWidgetId)
         val underlineToday = BooleanConfigurationItem.UnderlineToday.get(context, appWidgetId)
         val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
-        val outlineColour = if (outlineToday) {
+        val outlineFollowsTodayColour = outlineToday && BooleanConfigurationItem.OutlineFollowsTodayColour.get(context, appWidgetId)
+        val customOutlineColour = if (outlineToday && !outlineFollowsTodayColour) {
             (ColourConfigurationItem.TodayOutlineColour.get(context, appWidgetId) as? TextColour.CustomHex)?.getInstancesColour(widgetTheme)
         } else {
             null
@@ -88,13 +90,14 @@ object DaysService {
             true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
             else -> null
         }
-        val instanceSet = when (instancesSymbolSet) {
-            SymbolSet.NONE -> emptySet()
-            else -> getInstances(
+        val needsEventColoursForOutline = outlineFollowsTodayColour && !useSeparateTodayColour && useEventColours
+        val instanceSet = when {
+            instancesSymbolSet != SymbolSet.NONE || needsEventColoursForOutline -> getInstances(
                 context = context,
                 from = initialLocalDate,
                 to = initialLocalDate.plusDays(numberOfDays)
             )
+            else -> emptySet()
         }
         val visibleCalendarIds = when {
             instanceSet.isEmpty() -> emptySet()
@@ -141,7 +144,7 @@ object DaysService {
                 val dayInstances = visibleInstanceSet.getInstancesForDay(currentDay, systemZoneId)
                 val instancesSymbol = instancesSymbolSet.get(dayInstances.size)
                 val dayInstancesColour = when {
-                    isToday -> instancesTodayColour
+                    isToday && useSeparateTodayColour -> instancesTodayColour
                     useEventColours -> dayInstances.sharedDisplayColour() ?: instancesColour
                     else -> instancesColour
                 }
@@ -162,8 +165,8 @@ object DaysService {
                         relativeSize = symbolRelativeSize,
                         symbol = instancesSymbol,
                         colours = dayInstances.largeDotColours(
-                            fallback = if (isToday) instancesTodayColour else instancesColour,
-                            individualColours = useEventColours && !isToday
+                            fallback = if (isToday && useSeparateTodayColour) instancesTodayColour else instancesColour,
+                            individualColours = useEventColours && !(isToday && useSeparateTodayColour)
                         )
                     )
                 } else {
@@ -181,7 +184,7 @@ object DaysService {
                     backgroundColour = backgroundWithTransparency,
                     outlineLayout = widgetTheme.dayOutlineLayout.takeIf { isOutlined },
                     outlineAlpha = transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
-                    outlineColour = outlineColour.takeIf { isOutlined },
+                    outlineColour = (if (outlineFollowsTodayColour) dayInstancesColour else customOutlineColour).takeIf { isOutlined },
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),

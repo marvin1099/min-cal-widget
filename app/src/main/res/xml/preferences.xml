@@ -77,6 +77,11 @@
             android:key="OUTLINE_TODAY"
             android:title="@string/outline_today" />
 
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:icon="@drawable/ic_palette"
+            android:key="OUTLINE_FOLLOWS_TODAY_COLOUR"
+            android:title="@string/outline_follows_today_colour" />
+
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
             android:icon="@drawable/ic_palette"
             android:key="TODAY_OUTLINE_COLOUR"
@@ -92,6 +97,13 @@
             android:icon="@drawable/ic_palette"
             android:key="INSTANCES_COLOUR"
             android:title="@string/symbol_colour" />
+
+        <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineCheckBoxPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_palette"
+            android:key="USE_SEPARATE_TODAY_COLOUR"
+            android:summary="@string/use_separate_today_colour_summary"
+            android:title="@string/use_separate_today_colour" />
 
         <cat.mvmike.minimalcalendarwidget.infrastructure.preference.MultilineColourPreference
             android:icon="@drawable/ic_palette"
