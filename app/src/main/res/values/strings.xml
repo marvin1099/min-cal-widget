@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!--ENGLISH-->
     <string name="app_name" translatable="false">MinCal Widget</string>
 
@@ -24,11 +24,15 @@
     <string name="theme">Theme</string>
     <string name="underline_today">Underline today</string>
     <string name="outline_today">Outline today</string>
+    <string name="outline_follows_today_colour" tools:ignore="MissingTranslation">Follow Today\'s symbol colour</string>
     <string name="symbol_set">Symbol set</string>
     <string name="symbol_colour">Symbol colour</string>
+    <string name="use_separate_today_colour" tools:ignore="MissingTranslation">Use a separate colour for Today</string>
+    <string name="use_separate_today_colour_summary" tools:ignore="MissingTranslation">When off, Today\'s symbols use the regular colour rules</string>
     <string name="today_symbol_colour">Today\'s symbol colour</string>
     <string name="use_event_colours">Use event colours</string>
     <string name="use_event_colours_summary">When all events on a day share the same colour (except today)</string>
+    <string name="use_event_colours_including_today_summary" tools:ignore="MissingTranslation">When all events on a day share the same colour</string>
     <string name="transparency">Transparency</string>
     <string name="text_size">Text size</string>
     <!--configuration - about-->

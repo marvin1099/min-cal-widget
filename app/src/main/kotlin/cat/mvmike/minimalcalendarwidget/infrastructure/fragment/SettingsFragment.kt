@@ -291,15 +291,31 @@ class SettingsFragment :
         }
 
         val showEventSymbols = EnumConfigurationItem.InstancesSymbolSet.get(context, appWidgetId) != SymbolSet.NONE
+        val outlineToday = BooleanConfigurationItem.OutlineToday.get(context, appWidgetId)
+        val outlineFollowsTodayColour = outlineToday && BooleanConfigurationItem.OutlineFollowsTodayColour.get(context, appWidgetId)
+        val useSeparateTodayColour = BooleanConfigurationItem.UseSeparateTodayColour.get(context, appWidgetId)
+        val usesTodaySymbolColour = showEventSymbols || outlineFollowsTodayColour
+        val usesRegularSymbolColour = showEventSymbols || (outlineFollowsTodayColour && !useSeparateTodayColour)
         setOf(
             BooleanConfigurationItem.ShowDeclinedEvents.key,
             VISIBLE_CALENDAR_SELECTION_KEY,
             ColourConfigurationItem.InstancesColour.key,
-            ColourConfigurationItem.InstancesTodayColour.key,
             BooleanConfigurationItem.UseEventColours.key
         ).forEach { key ->
-            key.asPreference()?.isEnabled = showEventSymbols
+            key.asPreference()?.isEnabled = usesRegularSymbolColour
         }
+        BooleanConfigurationItem.OutlineFollowsTodayColour.key
+            .asPreference()
+            ?.isVisible = outlineToday
+        BooleanConfigurationItem.UseSeparateTodayColour.key
+            .asPreference()
+            ?.isEnabled = usesTodaySymbolColour
+        ColourConfigurationItem.InstancesTodayColour.key
+            .asPreference()
+            ?.isEnabled = usesTodaySymbolColour && useSeparateTodayColour
+        BooleanConfigurationItem.UseEventColours.key.asPreference()?.setSummary(
+            if (useSeparateTodayColour) R.string.use_event_colours_summary else R.string.use_event_colours_including_today_summary
+        )
 
         enumConfigurationItems().forEach {
             it.asListPreference()?.apply {
@@ -344,6 +360,8 @@ class SettingsFragment :
         BooleanConfigurationItem.AllowPagination,
         BooleanConfigurationItem.UnderlineToday,
         BooleanConfigurationItem.OutlineToday,
+        BooleanConfigurationItem.OutlineFollowsTodayColour,
+        BooleanConfigurationItem.UseSeparateTodayColour,
         BooleanConfigurationItem.UseEventColours
     )
 

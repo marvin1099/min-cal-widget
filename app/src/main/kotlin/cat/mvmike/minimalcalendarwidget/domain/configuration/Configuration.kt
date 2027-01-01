@@ -87,6 +87,15 @@ sealed class BooleanConfigurationItem(
         key = "OUTLINE_TODAY"
     )
 
+    data object OutlineFollowsTodayColour : BooleanConfigurationItem(
+        key = "OUTLINE_FOLLOWS_TODAY_COLOUR"
+    )
+
+    data object UseSeparateTodayColour : BooleanConfigurationItem(
+        key = "USE_SEPARATE_TODAY_COLOUR",
+        defaultValue = true
+    )
+
     data object UseEventColours : BooleanConfigurationItem(
         key = "USE_EVENT_COLOURS"
     )
