@@ -273,7 +273,9 @@ internal class DaysServiceTest : BaseTest() {
                     backgroundColour = cellDay.background?.let { expectedBackground },
                     outlineLayout = testProperties.widgetTheme.dayOutlineLayout.takeIf { isOutlined },
                     outlineAlpha = testProperties.transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
-                    outlineColour = expectedSymbolColour.takeIf { isOutlined && testProperties.outlineFollowsTodayColour },
+                    outlineColour = testProperties.instancesTodayColour
+                        .getInstancesColour(testProperties.widgetTheme)
+                        .takeIf { isOutlined && testProperties.outlineFollowsTodayColour },
                     cells = listOf(
                         dayRv to Cell(
                             text = expectedDayProperties.dayOfMonth,
@@ -709,6 +711,13 @@ internal class DaysServiceTest : BaseTest() {
         ).let { cases ->
             cases +
                 cases.first().copy(useEventColours = true) +
+                cases.first().copy(
+                    instancesTodayColour = TextColour.CustomHex("#FF44AA66"),
+                    useEventColours = true,
+                    useSeparateTodayColour = false,
+                    outlineToday = true,
+                    outlineFollowsTodayColour = true
+                ) +
                 cases.first().copy(
                     useEventColours = true,
                     useSeparateTodayColour = false,

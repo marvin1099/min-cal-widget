@@ -295,14 +295,13 @@ class SettingsFragment :
         val outlineFollowsTodayColour = outlineToday && BooleanConfigurationItem.OutlineFollowsTodayColour.get(context, appWidgetId)
         val useSeparateTodayColour = BooleanConfigurationItem.UseSeparateTodayColour.get(context, appWidgetId)
         val usesTodaySymbolColour = showEventSymbols || outlineFollowsTodayColour
-        val usesRegularSymbolColour = showEventSymbols || (outlineFollowsTodayColour && !useSeparateTodayColour)
         setOf(
             BooleanConfigurationItem.ShowDeclinedEvents.key,
             VISIBLE_CALENDAR_SELECTION_KEY,
             ColourConfigurationItem.InstancesColour.key,
             BooleanConfigurationItem.UseEventColours.key
         ).forEach { key ->
-            key.asPreference()?.isEnabled = usesRegularSymbolColour
+            key.asPreference()?.isEnabled = showEventSymbols
         }
         BooleanConfigurationItem.OutlineFollowsTodayColour.key
             .asPreference()
