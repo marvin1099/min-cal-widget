@@ -312,7 +312,7 @@ class SettingsFragment :
             ?.isEnabled = usesTodaySymbolColour
         ColourConfigurationItem.InstancesTodayColour.key
             .asPreference()
-            ?.isEnabled = usesTodaySymbolColour && useSeparateTodayColour
+            ?.isEnabled = outlineFollowsTodayColour || (showEventSymbols && useSeparateTodayColour)
         BooleanConfigurationItem.UseEventColours.key.asPreference()?.setSummary(
             if (useSeparateTodayColour) R.string.use_event_colours_summary else R.string.use_event_colours_including_today_summary
         )
