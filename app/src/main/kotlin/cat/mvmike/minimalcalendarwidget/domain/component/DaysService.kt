@@ -84,14 +84,13 @@ object DaysService {
             true -> getWeekFields(firstDayOfWeek, SystemResolver.getSystemLocale())
             else -> null
         }
-        val needsEventColoursForOutline = outlineFollowsTodayColour && !useSeparateTodayColour && useEventColours
-        val instanceSet = when {
-            instancesSymbolSet != SymbolSet.NONE || needsEventColoursForOutline -> getInstances(
+        val instanceSet = when (instancesSymbolSet) {
+            SymbolSet.NONE -> emptySet()
+            else -> getInstances(
                 context = context,
                 from = initialLocalDate,
                 to = initialLocalDate.plusDays(numberOfDays)
             )
-            else -> emptySet()
         }
         val visibleCalendarIds = when {
             instanceSet.isEmpty() -> emptySet()
@@ -178,7 +177,7 @@ object DaysService {
                     backgroundColour = backgroundWithTransparency,
                     outlineLayout = widgetTheme.dayOutlineLayout.takeIf { isOutlined },
                     outlineAlpha = transparency.getAlpha(TransparencyRange.COMPLETE).takeIf { isOutlined },
-                    outlineColour = dayInstancesColour.takeIf { isOutlined && outlineFollowsTodayColour },
+                    outlineColour = instancesTodayColour.takeIf { isOutlined && outlineFollowsTodayColour },
                     cells = listOf(
                         dayOfMonthRemoteView to Cell(
                             text = currentDay.getDayOfMonthString(),
